@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDZ Restored path tracing</title>
+<meta name="claude:search" content="A before and after photo slider for PDZ Restored, a fan-made PC version of Perfect Dark Zero. Drag the handle across each in-game screenshot to compare path tracing on and off, and pick shots level by level from the thumbnails. Dark, picture-led comparison gallery.">
+<meta name="description" content="Drag to compare path tracing on and off, level by level.">
+<meta property="og:title" content="PDZ Restored: path tracing on and off">
+<meta property="og:description" content="Drag to compare, level by level.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121315;--ink:#f1efec;--soft:#aaa7a2;--line:#33353a;--red:#d8323c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{width:min(100% - 32px,1600px);margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;padding:14px 0 12px}
+h1{font-size:clamp(22px,3vw,32px);line-height:1.1;font-weight:700;margin:0}
+header p{margin:0;color:var(--soft)}
+#stage{position:relative;width:min(100%,calc((100svh - 160px)*16/9));min-width:min(100%,480px);aspect-ratio:16/9;margin-inline:auto;overflow:hidden;background:#000;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#on{clip-path:inset(0 0 0 var(--x))}
+#stage{--x:50%}
+#bar{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
+#bar::after{content:"\2039\00a0\203a";position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--red);border:3px solid #fff;display:grid;place-items:center;font:700 22px/1 Saira,sans-serif;padding-bottom:3px}
+#range{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;pointer-events:none}
+#stage:has(#range:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.tag{position:absolute;top:10px;padding:3px 10px;background:rgb(0 0 0/.72);font-weight:500;font-size:clamp(13px,1.3vw,16px);pointer-events:none;transition:opacity .15s}
+#t0{left:10px}#t1{right:10px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 26px}
+nav button{min-width:48px;height:48px;padding:0 18px;background:none;border:1px solid var(--line);border-radius:4px;font-weight:500}
+nav button:hover{border-color:var(--ink)}
+#cap{text-align:center;font-weight:700;font-size:20px;line-height:1.2}
+#cap small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+</style>
+<main>
+<div class="w">
+<header><h1>Path tracing in PDZ Restored</h1><p>Drag across the picture to compare.</p></header>
+</div>
+<div id="stage">
+<img id="off" alt=""><img id="on" alt="">
+<span class="tag" id="t0">Path tracing off</span><span class="tag" id="t1">Path tracing on</span>
+<div id="bar"></div>
+<input id="range" type="range" min="0" max="100" value="50" aria-label="Move the divider between path tracing off and on">
+</div>
+<nav class="w" aria-label="Shots"><button id="prev" type="button">Previous</button><div id="cap" aria-live="polite"></div><button id="next" type="button">Next</button></nav>
+<style>
+#levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px 28px;border-top:1px solid var(--line);padding-block:24px 34px}
+#levels h2{font-size:18px;margin:0 0 8px;line-height:1.2}
+#levels div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#levels a{display:block;aspect-ratio:16/9;border:2px solid transparent;opacity:.78}
+#levels a:hover{opacity:1}
+#levels a[aria-current]{border-color:var(--red);opacity:1}
+#levels img{width:100%;height:100%;object-fit:cover;display:block}
+footer{border-top:1px solid var(--line);padding-block:18px 40px;color:var(--soft);font-size:15px}
+footer p{margin:0 0 8px;max-width:70ch}
+</style>
+<section class="w" id="levels" aria-label="Levels"></section>
+</main>
+<footer class="w">
+<p>Every picture was captured in the game, in pairs from the same spot, on test builds of PDZ Restored 2.0. Guards, water and fireworks move between the two shots.</p>
+<p>Path tracing needs an NVIDIA RTX graphics card.</p>
+<p>PDZ Restored is a fan project. It is not made or endorsed by Microsoft or Rare.</p>
+</footer>
+<script>
+{
+// id, name, number of pairs. Files: img/<id>-<n>-on.jpg, -off.jpg, -thumb.jpg
+const L=[["datacore","Datacore",3],["nightclub","Nightclub",4],["subway","Subway",2],["rooftops","Rooftops",5],["mansion","Mansion",3],["laboratory","Laboratory",3],["river","River",3],["trinity-infiltration","Trinity: Infiltration",1],["trinity-escape","Trinity: Escape",3],["jungle","Jungle",3],["temple","Temple",3],["outpost","Outpost",1],["bridge","Bridge",4]];
+const START="bridge-1";
+const $=i=>document.getElementById(i),S=L.flatMap(([id,name,n])=>Array.from({length:n},(_,i)=>({k:id+'-'+(i+1),name,i:i+1,n})));
+const stage=$('stage'),range=$('range'),src=(k,s)=>`img/${k}-${s}.jpg`;
+let cur=0;
+$('levels').innerHTML=L.map(([id,name,n])=>`<article><h2>${name}</h2><div>${Array.from({length:n},(_,i)=>`<a href="#${id}-${i+1}" aria-label="${name}, shot ${i+1}"><img loading="lazy" src="${src(id+'-'+(i+1),'thumb')}" alt=""></a>`).join('')}</div></article>`).join('');
+const links=[...document.querySelectorAll('#levels a')];
+const put=v=>{v=Math.max(0,Math.min(100,v));stage.style.setProperty('--x',v+'%');range.value=v;$('t0').style.opacity=v<18?0:1;$('t1').style.opacity=v>82?0:1};
+const show=k=>{let i=S.findIndex(s=>s.k===k);if(i<0)i=S.findIndex(s=>s.k===START);cur=i;const s=S[i];
+ $('off').src=src(s.k,'off');$('on').src=src(s.k,'on');
+ $('off').alt=s.name+', path tracing off';$('on').alt=s.name+', path tracing on';
+ $('cap').innerHTML=`${s.name}<small>Shot ${s.i} of ${s.n}</small>`;
+ links.forEach((a,j)=>j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));put(50);
+ const nx=S[(i+1)%S.length].k;setTimeout(()=>['on','off'].forEach(x=>{new Image().src=src(nx,x)}),600)};
+const go=d=>{location.hash=S[(cur+d+S.length)%S.length].k};
+const fromX=e=>{const r=stage.getBoundingClientRect();put((e.clientX-r.left)/r.width*100)};
+let down=false;
+stage.addEventListener('pointerdown',e=>{down=true;stage.setPointerCapture(e.pointerId);fromX(e)});
+stage.addEventListener('pointermove',e=>{if(down)fromX(e)});
+for(const x of['pointerup','pointercancel'])stage.addEventListener(x,()=>{down=false});
+range.addEventListener('input',()=>put(+range.value));
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(e.target===range)return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+links.forEach(a=>a.addEventListener('click',()=>stage.scrollIntoView({block:'center'})));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
